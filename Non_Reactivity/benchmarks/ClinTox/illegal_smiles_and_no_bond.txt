@@ -1,0 +1,1 @@
+RDKit can't convert some smiles. And mols without bond raise error. The revised csv is downloaded from Kaggle and then I removed mols without bond.

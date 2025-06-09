@@ -1,0 +1,5 @@
+element I is not included in the dataset used to train the surrogate model, I is removed in esol_filtered.csv
+
+Mols without bond: line 936
+
+esol.csv: removed C,-0.9 on line 936

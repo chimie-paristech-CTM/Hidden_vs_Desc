@@ -1,0 +1,1 @@
+some smiles in all.csv are duplicated (twice) (but of different xyz geometrics), but we still use the raw data.
