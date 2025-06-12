@@ -44,10 +44,9 @@ def retrain_in_house(args, if_log=True):
     logger.info('Surrogate model done')
     create_input_ffnn_hidden('tmp/preds_surrogate_hidden.pkl', 'tmp/reactivity_database_mapped.csv', 'dG_act_corrected')
 
-    # hyper_opt_cv_hidden_in_house(args.layers, args.hidden_size, args.dropout, args.lr, logger, features=args.features)
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     
-    rmse, mae, r2 = hyper_opt_cv_hidden(features=args.features, target_column='dG_act_corrected', save_dir=save_dir_in_house, k_fold=10, ensemble_size=4, data_path='tmp/input_ffnn_hidden.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='in-house', if_log=if_log, flag_atom_only=flag_atom_only)
+    rmse, mae, r2 = hyper_opt_cv_hidden(features=args.features, target_column='dG_act_corrected', save_dir=save_dir_in_house, k_fold=10, ensemble_size=4, data_path='tmp/input_ffnn_hidden.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='in-house', if_log=if_log, flag_atom_only=flag_atom_only,gpu=args.if_gpu)
     
     return rmse, mae, r2
 
@@ -75,23 +74,9 @@ def retrain_Omega_Alkoxy_reprod(args, if_log=True):
     
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     
-    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, features=args.features, target_column='G_act', save_dir=save_dir_omega, k_fold=10, ensemble_size=4, random_state=args.random_state, test_set='tmp/omega_data/test_set.pkl', train_valid_set='tmp/omega_data/train_valid_set.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, gpu=True, logger=logger, max_epochs=100, batch_size=64, hidden_size_M1=args.chk_path_hidden, dataset_name='omega', if_log=if_log, flag_atom_only=flag_atom_only)
+    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, features=args.features, target_column='G_act', save_dir=save_dir_omega, k_fold=10, ensemble_size=4, random_state=args.random_state, test_set='tmp/omega_data/test_set.pkl', train_valid_set='tmp/omega_data/train_valid_set.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, gpu=args.if_gpu, logger=logger, max_epochs=100, batch_size=64, hidden_size_M1=args.chk_path_hidden, dataset_name='omega', if_log=if_log, flag_atom_only=flag_atom_only)
 
     return rmse, mae, r2
-    
-    # run_cv_hidden(target_column='G_act', save_dir='tmp/cv_omega_60test', k_fold=10, ensemble_size=4, transfer_learning=args.transfer_learning, test_set='tmp/omega_data/test_set.pkl', train_valid_set='tmp/omega_data/train_valid_set.pkl', random_state=args.random_state, batch_size=64, layers=args.layers, hidden_size=args.hidden_size, dropout=args.dropout, lr=args.lr, max_epochs=100, features=args.features)
-    # logger.info('CV done')
-    # logger.info('Results in tmp/cv_omega_60test/ffn_train.log')
-    # mae, rmse, r2 = read_log('tmp/cv_omega_60test/ffn_train.log')
-    # logger.info(f'10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation (60 test): {rmse} {mae} {r2}')
-
-    # cv = {"RMSE" : rmse, "MAE": mae, "R2": r2}
-    # args = {"layers":args.layers, "hidden_size":args.hidden_size, "dropout":args.dropout, "lr":args.lr}
-    # out_yaml = {"args": args, "10-fold cross-validation results": cv}
-    # out_str = yaml.dump(out_yaml, indent=2, default_flow_style=False)
-    # save_dir = 'tmp/cv_omega_60test'
-    # with open(Path(save_dir) / "cv_hyper_opt_simple.yaml", "a") as fp:
-    #     fp.write(out_str)
 
 def retrain_tantillo_Cytochrome_P450_reprod(args, if_log=True):
     # tantillo dataset (DOI: https://doi.org/10.1002/cmtd.202100108)
@@ -109,7 +94,7 @@ def retrain_tantillo_Cytochrome_P450_reprod(args, if_log=True):
 
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     # train : val : test = 16 : 2 : 6
-    rmse, mae, r2 = hyper_opt_up_hidden(save_dir=save_dir_tantillo, data_path = 'tmp/tantillo_data/input_tantillo_hidden.pkl', train_valid_set_path = None, test_set_path = 'tmp/tantillo_data/input_steroids_tantillo_hidden.pkl', trained_dir = trained_dir_in_house, transfer_learning = args.transfer_learning, target_column='DFT_Barrier', ensemble_size=4, batch_size=64, layers = args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, random_state=args.random_state, lr_ratio=0.95, features=args.features, max_epochs=100, gpu=True, logger=logger, hidden_size_M1=args.chk_path_hidden, dataset_name='tantillo', if_log=if_log, flag_atom_only=flag_atom_only)
+    rmse, mae, r2 = hyper_opt_up_hidden(save_dir=save_dir_tantillo, data_path = 'tmp/tantillo_data/input_tantillo_hidden.pkl', train_valid_set_path = None, test_set_path = 'tmp/tantillo_data/input_steroids_tantillo_hidden.pkl', trained_dir = trained_dir_in_house, transfer_learning = args.transfer_learning, target_column='DFT_Barrier', ensemble_size=4, batch_size=64, layers = args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, random_state=args.random_state, lr_ratio=0.95, features=args.features, max_epochs=100, gpu=args.if_gpu, logger=logger, hidden_size_M1=args.chk_path_hidden, dataset_name='tantillo', if_log=if_log, flag_atom_only=flag_atom_only)
 
     return rmse, mae, r2
 
@@ -126,14 +111,9 @@ def retrain_Hong_Photoredox(args, if_log=True):
     logger.info('Surrogate model done')
     create_input_ffnn_hidden('tmp/preds_surrogate_hidden.pkl', 'tmp/reactivity_database_mapped.csv', 'DG_TS')
 
-    # run_cv_hidden('tmp/input_ffnn_hidden.pkl', 'DG_TS', 'tmp/cv_hong_data', 5, 4, batch_size=64, layers=args.layers, hidden_size=args.hidden_size, dropout=args.dropout, lr=args.lr)
-    # logger.info('CV done with 4 ensembles and no transfer learning')
-    # logger.info('Results in tmp/cv_hong_data/ffn_train.log')
-    # mae, rmse, r2 = read_log('tmp/cv_hong_data/ffn_train.log')
-    # logger.info(f'5-fold CV RMSE, MAE and R^2 for NN with a learned-VB hidden representation, all datapoints, 4 ensembles and no transfer learning (5-fold!!!): {rmse} {mae} {r2}')
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     
-    rmse, mae, r2 = hyper_opt_cv_hidden(data_path='tmp/input_ffnn_hidden.pkl', target_column='DG_TS', save_dir=save_dir_hong, k_fold=5, ensemble_size=4, layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, features=args.features, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='hong', if_log=if_log, flag_atom_only=flag_atom_only)
+    rmse, mae, r2 = hyper_opt_cv_hidden(data_path='tmp/input_ffnn_hidden.pkl', target_column='DG_TS', save_dir=save_dir_hong, k_fold=5, ensemble_size=4, layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, features=args.features, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='hong', if_log=if_log, flag_atom_only=flag_atom_only, gpu=args.if_gpu)
     
     return rmse, mae, r2
 
@@ -185,7 +165,7 @@ def retrain_omega_bietti_hong(args, if_log=True):
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     
     # NOTE Seems to be negative transfer
-    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, trained_dir=trained_dir_hong, features=args.features, target_column='gibbs_exp', save_dir=save_dir_bietti, k_fold=10, ensemble_size=4, data_path='tmp/input_ffnn_hidden.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='bietti', if_log=if_log, flag_atom_only=flag_atom_only)
+    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, trained_dir=trained_dir_hong, features=args.features, target_column='gibbs_exp', save_dir=save_dir_bietti, k_fold=10, ensemble_size=4, data_path='tmp/input_ffnn_hidden.pkl', layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='bietti', if_log=if_log, flag_atom_only=flag_atom_only, gpu=args.if_gpu)
     
     return rmse, mae, r2
     
@@ -203,7 +183,7 @@ def retrain_RMechDB(args, if_log=True):
     create_input_ffnn_hidden('tmp/preds_surrogate_hidden.pkl', 'tmp/reactivity_database_mapped.csv', 'DG_TS_tunn')
     flag_atom_only = 'M1_trained_with_atom_desc_only' in args.chk_path
     
-    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, trained_dir=trained_dir_in_house, data_path='tmp/input_ffnn_hidden.pkl', target_column='DG_TS_tunn', save_dir=save_dir_rmechdb, k_fold=10, ensemble_size=4, layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, features=args.features, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='rmechdb', if_log=if_log, flag_atom_only=flag_atom_only)  
+    rmse, mae, r2 = hyper_opt_cv_hidden(transfer_learning=args.transfer_learning, trained_dir=trained_dir_in_house, data_path='tmp/input_ffnn_hidden.pkl', target_column='DG_TS_tunn', save_dir=save_dir_rmechdb, k_fold=10, ensemble_size=4, layers=args.layers, hidden_size_M2=args.hidden_size, dropout=args.dropout, lr=args.lr, features=args.features, logger=logger, random_state=args.random_state, hidden_size_M1=args.chk_path_hidden, dataset_name='rmechdb', if_log=if_log, flag_atom_only=flag_atom_only, gpu=args.if_gpu)  
     
     return rmse, mae, r2  
     

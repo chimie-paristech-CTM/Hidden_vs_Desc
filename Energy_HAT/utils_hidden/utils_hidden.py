@@ -33,7 +33,7 @@ def predict_hidden(test_file='tmp/species_reactivity_dataset.csv', chk_path="sur
         subprocess.run(f"python {path} {inputs}", shell=True, stdout=out, stderr=out)
 
 #=====Define: Re-train M2 given Hidden Representations as Input=====
-#NOTE 全部的tmp/input_ffnn.pkl都被用于train和valid了，没有预留test数据。test后面训练好了另加的
+#NOTE the whole tmp/input_ffnn.pkl is for train and valid. Test set needs to be added additionally.
 def run_train_M2(save_dir='reactivity_model/results/hidden', 
             data_path = None, 
             train_valid_set_path = None,
@@ -115,24 +115,6 @@ def run_cv_hidden(data_path = None,
     return None
 
 
-def hyper_opt_cv_hidden_in_house(layers, hidden_size, dropout, lr, logger, gpu=True, 
-                        features=['mol1_hidden', 'rad1_hidden', 'mol2_hidden', 'rad2_hidden', 'rad_atom1_hidden','rad_atom2_hidden']):
-    run_cv_hidden('tmp/input_ffnn_hidden.pkl', 'dG_act_corrected', 'tmp/cv_own_dataset', 10, 4, random_state=0, layers=layers, hidden_size=hidden_size, dropout=dropout, lr=lr, gpu=gpu, features=features)
-    logger.info('CV done')
-    logger.info('Results in tmp/cv_own_dataset/ffn_train.log')
-    mae, rmse, r2 = read_log('tmp/cv_own_dataset/ffn_train.log')
-    logger.info(f'10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
-
-    cv = {"RMSE" : rmse, "MAE": mae, "R2": r2}
-    args = {"layers":layers, "hidden_size":hidden_size, "dropout":dropout, "lr":lr}
-    out_yaml = {"args": args, "10-fold cross-validation results": cv}
-    out_str = yaml.dump(out_yaml, indent=2, default_flow_style=False)
-    save_dir = 'tmp/cv_own_dataset'
-    with open(Path(save_dir) / "cv_hyper_opt_simple.yaml", "a") as fp:
-        fp.write(out_str)
-
-
-
 def hyper_opt_cv_hidden(transfer_learning=False, trained_dir='tmp/cv_in-house_data/fold_0', features=['mol1_hidden','rad2_hidden','rad_atom2_hidden'], target_column='DFT_Barrier', save_dir='tmp/cv_tantillo_data', k_fold=4, ensemble_size=4, random_state=0, data_path = None, test_set=None, train_valid_set=None, layers=1, hidden_size_M2=1024, dropout=0.0, lr=0.0277, gpu=True, logger=None, max_epochs=100, batch_size=64, hidden_size_M1=1200, dataset_name=None, if_log=True, flag_atom_only=None):
     '''
     flag_atom_only: only atom-level descriptors used to train the surrogate
@@ -191,72 +173,4 @@ def hyper_opt_up_hidden(save_dir='tmp/cv_tantillo_data', data_path = None, train
         fp.write(out_str)
         
     return rmse, mae, r2
-
-def retrain_Omega_Alkoxy(args):
-    # omega dataset (DOI: https://doi.org/10.1021/acsomega.2c03252)
-    logger = create_logger('omega_data.log')
-    logger.info('********************************')
-    logger.info('======= OMEGA DATASET =======')
-    # features = ['mol1_hidden', 'rad1_hidden', 'mol2_hidden', 'rad2_hidden', 'rad_atom1_hidden','rad_atom2_hidden']
-    predict_hidden(test_file='tmp/omega_data/species_reactivity_omega_dataset.csv')
-    # create_input_ffnn_hidden('tmp/preds_surrogate_hidden.pkl', 'tmp/omega_data/clean_data_omega.csv', 'G_act', 'tmp/omega_data/additional_data_omega.pkl')
-    create_input_ffnn_hidden('tmp/preds_surrogate_hidden.pkl', 'tmp/omega_data/clean_data_omega.csv', 'G_act')
-
-    df_omega = pd.read_pickle('tmp/input_ffnn_hidden.pkl')
-    df_omega = df_omega.loc[df_omega['G_act'] != 'FALSE']
-    df_omega.to_pickle('tmp/input_ffnn_hidden.pkl')
-    
-    run_cv_hidden('tmp/input_ffnn_hidden.pkl', 'G_act', 'tmp/cv_omega_data', 10, 4, random_state=0, layers=args.layers, hidden_size=args.hidden_size, dropout=args.dropout, lr=args.lr, max_epochs=100)
-    logger.info('CV done')
-    logger.info('Results in tmp/cv_omega_data/ffn_train.log')
-    mae, rmse, r2 = read_log('tmp/cv_omega_data/ffn_train.log')
-    logger.info(f'10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
-
-    cv = {"RMSE" : rmse, "MAE": mae, "R2": r2}
-    args = {"layers":args.layers, "hidden_size":args.hidden_size, "dropout":args.dropout, "lr":args.lr}
-    out_yaml = {"args": args, "10-fold cross-validation results": cv}
-    out_str = yaml.dump(out_yaml, indent=2, default_flow_style=False)
-    save_dir = 'tmp/cv_omega_data'
-    with open(Path(save_dir) / "cv_hyper_opt_simple.yaml", "a") as fp:
-        fp.write(out_str)
-
-
-def retrain_tantillo_Cytochrome_P450(args):
-    # tantillo dataset (DOI: https://doi.org/10.1002/cmtd.202100108)
-    logger = create_logger('tantillo_data.log')
-    logger.info('********************************')
-    logger.info('======= TANTILLO DATASET =======')
-    predict_hidden(test_file='tmp/tantillo_data/species_reactivity_tantillo_dataset.csv')
-    logger.info('Surrogate model done')
-    add_pred_tantillo_hidden(train_file='tmp/tantillo_data/clean_data_tantillo.csv',
-                      test_file='tmp/tantillo_data/clean_data_steroids_tantillo.csv', 
-                      pred_file='tmp/preds_surrogate_hidden.pkl')
-
-    # NOTE　Transfer Learning loading dir: input_dim=3600 !!!
-    hyper_opt_cv_hidden(transfer_learning=False, trained_dir='tmp/cv_in-house_data/fold_0', features=['mol1_hidden','rad2_hidden','rad_atom2_hidden'], target_column='DFT_Barrier', save_dir='tmp/cv_tantillo_data', k_fold=4, ensemble_size=4, random_state=0, data_path = None, test_set='tmp/tantillo_data/input_steroids_tantillo_hidden.pkl', train_valid_set='tmp/tantillo_data/input_tantillo_hidden.pkl', layers=args.layers, hidden_size=args.hidden_size, dropout=args.dropout, lr=args.lr, gpu=True, logger=logger, max_epochs=100)
-
-    
-def reproduce_RMechDB():
-    logger = create_logger('rmechdb_data.log')
-    logger.info('********************************')
-    logger.info('======= RMechDB DATASET =======')
-    
-    batch_size = 64
-    ensemble_size = 4
-    random_state = 2
-    
-    run_cv(batch_size=batch_size, data_path='tmp/rmechdb_data/input_ffnn_rmechdb_pure.pkl', save_dir='tmp/cv_rmechdb_data', random_state=random_state, ensemble_size=ensemble_size, transfer_learning=True)
-    mae, rmse, r2 = read_log('tmp/cv_rmechdb_data/ffn_train.log')
-    logger.info(f"{ensemble_size} ensemble(s), batch_size: {batch_size}, random_state: {random_state}")
-    logger.info(f'<<pure>> 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
-    
-    run_cv(batch_size=batch_size, data_path='tmp/rmechdb_data/input_ffnn_rmechdb_water.pkl', save_dir='tmp/cv_rmechdb_data', random_state=random_state, ensemble_size=ensemble_size, transfer_learning=True)
-    mae, rmse, r2 = read_log('tmp/cv_rmechdb_data/ffn_train.log')
-    logger.info(f"{ensemble_size} ensemble(s), batch_size: {batch_size}, random_state: {random_state}")
-    logger.info(f'<<water>> 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
-    
-    run_cv(batch_size=batch_size, data_path='tmp/rmechdb_data/input_ffnn_rmechdb_water_peroxide.pkl', save_dir='tmp/cv_rmechdb_data', random_state=random_state, ensemble_size=ensemble_size, transfer_learning=True)
-    mae, rmse, r2 = read_log('tmp/cv_rmechdb_data/ffn_train.log')
-    logger.info(f"{ensemble_size} ensemble(s), batch_size: {batch_size}, random_state: {random_state}")
-    logger.info(f'<<water_peroxide>> 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
 

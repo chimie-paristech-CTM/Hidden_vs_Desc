@@ -64,7 +64,7 @@ if __name__ == '__main__':
         valid_scaled, _ = normalize_data_hidden(valid, rxn_id_column, args.target_column, scalers=train_scalers)
         test_scaled, _ = normalize_data_hidden(test, rxn_id_column, args.target_column, scalers=train_scalers)
 
-        # process data NOTE scaled!!!!!!
+        # process data
         train_dataset = PredDataset_hidden(
             train_scaled,
             args.features,
@@ -107,10 +107,6 @@ if __name__ == '__main__':
         if args.transfer_learning:
             trained_checkpoint = Path(args.trained_dir) / f"best_model_{i}.ckpt"
             model = ForwardFFN.load_from_checkpoint(trained_checkpoint)
-            # for name, param in model.named_parameters():
-            #    if param.requires_grad and 'all_layers.1.0.' in name:
-            #        continue
-            #    param.requires_grad = False
         else:
             model = ForwardFFN(
                 hidden_size=args.hidden_size,
@@ -128,7 +124,7 @@ if __name__ == '__main__':
 
         tb_path = tb_logger.log_dir
         checkpoint_callback = ModelCheckpoint(
-            monitor="val_loss",#TODO
+            monitor="val_loss",
             dirpath=tb_path,
             filename=f"best_model_{i}",
             save_weights_only=False,

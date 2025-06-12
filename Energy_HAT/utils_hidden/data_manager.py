@@ -68,7 +68,7 @@ def split_metrics_tables(file_name):
     mae_df = df.copy()
     r2_df = df.copy()
     
-    for col in df.columns[1:]:  # 遍历所有 h 列
+    for col in df.columns[1:]:  
         rmse_df[col] = df[col].apply(lambda x: x[0] if isinstance(x, list) else None)
         mae_df[col] = df[col].apply(lambda x: x[1] if isinstance(x, list) else None)
         r2_df[col] = df[col].apply(lambda x: x[2] if isinstance(x, list) else None)
@@ -96,15 +96,13 @@ def mean_std(file_name='hidden_FFNN', n=5):
     
     all dataFrame files should share the same raw/column (dataset, hidden_size) order!
     '''
-    # 获取所有文件路径
+    
     file_paths = [f"{file_name}_{i}.pkl" for i in range(n)]
 
-    # 从 file_0 中获取基准结构（顺序）
     ref_df = pd.read_pickle(file_paths[0])
     datasets = ref_df["dataset"].tolist()
     hs = [col for col in ref_df.columns if col != "dataset"]
 
-    # 收集所有指标
     metrics_dict = {}
     for file_path in file_paths:
         df = pd.read_pickle(file_path)
@@ -125,7 +123,6 @@ def mean_std(file_name='hidden_FFNN', n=5):
                 metrics_dict[key]["mae"].append(mae)
                 metrics_dict[key]["r2"].append(r2)
 
-    # 构造结构化输出数据
     result_data = {}
     for dataset in datasets:
         result_data[dataset] = {}
@@ -140,7 +137,6 @@ def mean_std(file_name='hidden_FFNN', n=5):
             else:
                 result_data[dataset][h] = None
 
-    # 构造主 DataFrame（保持顺序）
     structured_df = pd.DataFrame(columns=["dataset"] + hs)
     for dataset in datasets:
         row = {"dataset": dataset}
@@ -148,11 +144,9 @@ def mean_std(file_name='hidden_FFNN', n=5):
             row[h] = result_data[dataset].get(h)
         structured_df = pd.concat([structured_df, pd.DataFrame([row])], ignore_index=True)
 
-    # 保存主结构
     structured_df.to_csv(f"metric_all_{file_name}.csv", index=False)
     structured_df.to_pickle(f"metric_all_{file_name}.pkl")
 
-    # 拆分生成6个指标文件
     metric_names = ["rmse_mean", "rmse_std", "mae_mean", "mae_std", "r2_mean", "r2_std"]
     metric_indices = {name: i for i, name in enumerate(metric_names)}
     metric_dataframes = {name: [] for name in metric_names}

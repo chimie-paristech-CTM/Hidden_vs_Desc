@@ -43,7 +43,7 @@ def predict_hidden(model: nn.Module,
         batch = smiles_batch
 
         with torch.no_grad():
-            batch_preds_hidden = model.forward_hidden_space(batch, features_batch) #TODO extract hidden space of prediction
+            batch_preds_hidden = model.forward_hidden_space(batch, features_batch) # extract hidden space of prediction
             # batch_preds_hidden = atom_hiddens, mol_hiddens within only one batch
             # atom_hiddens: num_atoms * hidden_size
             # mol_hiddens:  num_mol (=4) * hidden_size
@@ -54,10 +54,10 @@ def predict_hidden(model: nn.Module,
         preds_hidden.append(batch_preds_hidden)
         smiles_batch_all.extend(smiles_batch)
     
-    preds_hidden = [np.concatenate(x) for x in zip(*preds_hidden)] # NOTE 按列分组并将整列cat，这保证了输出中将不同batch的atom信息拼接在一起，不同batch的mol信息也拼接在一起。
+    preds_hidden = [np.concatenate(x) for x in zip(*preds_hidden)]
     #preds_hidden = [(a1, m1), 
     #                (a2, m2)] 
-    #             --> zip(*) --> 第一列a1和a2被同时枚举，然后cat；第二列m1和m2同理
-    # = [atom_all, mol_all] = [ [atom_hiddens_batch_1 : atom_hiddens_batch_2], [mol_hiddens_batch_1 : mol_hiddens_batch_2] ] = [ (70+70)*1200, (8+8)*1200 ]
+    #             --> zip(*) -->
+    # = [atom_all, mol_all] = [ [atom_hiddens_batch_1 : atom_hiddens_batch_2], [mol_hiddens_batch_1 : mol_hiddens_batch_2] ] = [ (num_atoms_batch + num_atoms_batch)*1200, (8+8)*1200 ]
     
     return preds_hidden, smiles_batch_all

@@ -88,10 +88,6 @@ if __name__ == '__main__':
         if args.transfer_learning:
             trained_checkpoint = Path(args.trained_dir) / f"best_model_{i}.ckpt"
             model = ForwardFFN.load_from_checkpoint(trained_checkpoint)
-            # for name, param in model.named_parameters():
-            #    if param.requires_grad and 'all_layers.1.0.' in name:
-            #        continue
-            #    param.requires_grad = False
         else:
             model = ForwardFFN(
                 hidden_size=args.hidden_size,

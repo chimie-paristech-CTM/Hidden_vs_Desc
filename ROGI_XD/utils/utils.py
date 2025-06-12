@@ -51,10 +51,6 @@ def visualize_matrix_and_log(M, if_log=True, title=''):
         plt.close()
 
 def show_config(config:dict):
-    # print('+==========Configs==========+')
-    # for key, value in config.items():
-    #     print('--', key, ': ', value)
-    # print('+==========Configs==========+')
     print(tabulate(config.items(), headers=["Config", "Value"], tablefmt="grid"))
 
 def avg_rogi(average_rogi, i, n_seed, score, name):

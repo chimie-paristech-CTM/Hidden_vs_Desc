@@ -19,7 +19,7 @@ def num_atoms_bonds(smiles, explicit_Hs):
 if __name__ == '__main__':
     '''
     NOTE NOTE NOTE
-    Load the args used for M1 prediction and within M1 training (generally the same thing?).
+    Load the args used for M1 prediction and within M1 training (generally the same thing).
     train_args.atom_targets = ['spin_densities', 'charges_all_atom']
     train_args.bond_targets = []
     train_args.mol_targets  = [['Buried_Vol', 'dG', 'frozen_dG']]
@@ -29,7 +29,7 @@ if __name__ == '__main__':
     M1's prediction is made and then split into atom-level or molecule-level QM descriptor values.
     Prediction saved in tmp/preds_surrogate.pkl
 
-    <tmp/splited_test_preds.csv> (created by myself)
+    <tmp/splited_test_preds.csv>
 
     smiles,spin_densities,charges_all_atom,Buried_Vol,dG,frozen_dG
 
@@ -61,7 +61,7 @@ if __name__ == '__main__':
     if train_args.single_mol_tasks:
         train_m_targets= [item for sublist in train_m_targets for item in sublist]
     n_atoms, n_bonds = zip(*[num_atoms_bonds(x, train_args.explicit_Hs) for x in smiles]) 
-    # n_atoms = (7, 7, 8, 11, 9, 12, 8, 8)
+    # e.g., n_atoms = (7, 7, 8, 11, 9, 12, 8, 8)
 
     df = pd.DataFrame({'smiles': smiles})
 

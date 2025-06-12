@@ -41,20 +41,3 @@ class Linear_1_n:
         self.rogi_xd_score = rogi_xd.rogi(Dx=self.Dx, y=self.Y, domain=IntegrationDomain.LOG_CLUSTER_RATIO) 
         # NOTE THRESHOLD for ROGI, LOG_CLUSTER_RATIO for ROGI-XD
         utils.log("ROGI-XD_Score", self.rogi_xd_score)
-
-
-
-class Simple:
-    '''
-    a: (0,0), 0
-    b: (1,0), 0
-    c: (0,2), 1
-    '''
-    def __init__(self, config):
-        self.config = config
-        self.Y = np.array([0,0,1]*1000)
-        self.X = np.array([[0.1,0.1],[1.,0.1],[0.1,2.]]*1000)
-        self.wandb_init(config)
-
-    def wandb_init(self, config):
-        wandb.init(project=config['project'], group=config['group'], name=f"Simple-abc", config=config, notes = config['notes'], tags=config['tag'])

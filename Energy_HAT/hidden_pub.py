@@ -1,5 +1,4 @@
 from utils_hidden.reproduce_hidden import retrain_in_house, retrain_Omega_Alkoxy_reprod, retrain_exp_Omega_alkoxy, retrain_Hong_Photoredox, retrain_omega_bietti_hong, retrain_tantillo_Cytochrome_P450_reprod, retrain_RMechDB
-from utils_hidden.utils_hidden import reproduce_RMechDB
 import argparse
 from utils_hidden.file_remover import remove_file, remove_folder
 
@@ -7,8 +6,6 @@ from utils_hidden.file_remover import remove_file, remove_folder
 def reproduce_hidden(dataset='in_house', args=None, fine_tune=False):
     '''
     dataset: in_house, omega, omega_exp, hong, hong_bietti, tantillo, atmospheric \n
-    fine_tune=True: args will be changed;\n
-    fine_tune=False: args not changed regardless of input args.\n
     '''
     
     if dataset == 'in_house':
@@ -76,11 +73,10 @@ def reproduce_hidden(dataset='in_house', args=None, fine_tune=False):
             args.layers = 1
             args.dropout = 0.0
             args.lr = 0.0277
-            args.features = ['rad_atom1_hidden','rad_atom2_hidden'] # TODO can change
-            args.transfer_learning = False # TODO seems to be negative transfer
+            args.features = ['rad_atom1_hidden','rad_atom2_hidden']
+            args.transfer_learning = False 
             # args.random_state = 0
-        # pre-train on Hong and then 10-fold CV on bietti
-        # retrain_Hong_Photoredox(args)
+        # pre-train on Hong and then 10-fold CV on bietti, but negative transfer
         rmse, mae, r2 = retrain_omega_bietti_hong(args)
             
     if dataset == 'tantillo':
@@ -92,8 +88,7 @@ def reproduce_hidden(dataset='in_house', args=None, fine_tune=False):
             args.features = ['mol1_hidden', 'rad2_hidden', 'rad_atom2_hidden']
             args.transfer_learning = False
             # args.random_state = 0
-        # pre-selected 6 for test, randomly select 2 for validation and the left 16 for training from scratch or pre-trained on In-House.
-        # retrain_in_house(args)
+        # pre-selected 6 for test, randomly select 2 for validation and the left 16 for training from scratch.
         rmse, mae, r2 = retrain_tantillo_Cytochrome_P450_reprod(args)
 
     if dataset == 'rmechdb':
@@ -133,7 +128,13 @@ if __name__ == '__main__':
     parser.add_argument("--chk_path", default="surrogate_model/qmdesc_wrap/model.pt", type=str)
     parser.add_argument("--chk_path_hidden", default=1200, type=int, help='hidden size of M1')
     parser.add_argument("--fine_tune", default=0, type=int)
+    parser.add_argument("--if_gpu", default=1, type=int)
     args = parser.parse_args()
+    
+    if args.if_gpu == 0:
+        args.if_gpu = False
+    else:
+        args.if_gpu = True
     
     if args.transfer_learning == 0:
         args.transfer_learning = False
@@ -142,8 +143,6 @@ if __name__ == '__main__':
     else:
         raise Exception("transfer_learning argument error")
     
-    # NOTE trained surrogate model's checkpoint with different hidden sizes
-    # args.chk_path = f"surrogate_model/output_h{args.chk_path_hidden}_b50_e100/model_0/model.pt"
     args.chk_path="surrogate_model/qmdesc_wrap/model.pt" #the published checkpoint
     args.chk_path_hidden=1200 # that one can not change
     

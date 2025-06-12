@@ -23,7 +23,7 @@ ATOM_FEATURES = {
 
 bond_dict_ori = None
 
-#TODO input atom_features and bond_features
+#input atom_features and bond_features
 ATOM_FDIM = sum(len(choices) for choices in ATOM_FEATURES.values()) + 2 #  + 2 for IsAromatic + IsRadicalSite
 BOND_FDIM = 6+1 # single, double, triple, aromatic, conjugated, in ring + is bond
 

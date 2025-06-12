@@ -64,7 +64,7 @@ def make_predictions_hidden(args: Namespace, smiles: List[str] = None) -> List[O
 
     # Normalize features
     if train_args.features_scaling:
-        test_data.normalize_features(features_scaler) #TODO test_data scaled. Features here refer to additional features like MorganFingerprints instead of one-hot atom_feature (cf. MPNEncoder).
+        test_data.normalize_features(features_scaler) # test_data scaled. Features here refer to additional features like MorganFingerprints instead of one-hot atom_feature (cf. MPNEncoder).
 
     print(f'Predicting with an ensemble of {len(args.checkpoint_paths)} models')
     #for checkpoint_path in tqdm(args.checkpoint_paths, total=len(args.checkpoint_paths)):

@@ -28,7 +28,7 @@ if __name__ == '__main__':
     default_train_args.save_dir = f"M1_trained_with_atom_desc_only"
     default_train_args.mol_int_targets = emilien_args.mol_int_targets
     
-    args = default_train_args # TODO Using mostly the default args given by authors.
+    args = default_train_args # Using mostly the default args given by authors.
     
     
     # args = parse_train_args()

@@ -4,12 +4,10 @@ from utils.input_for_pred import create_input_pred
 from utils.run_models import run_surrogate, run_cv, run_train, run_reactivity
 from utils.create_input_ffnn import create_input_ffnn_atom_desc
 from utils.final_output import read_log, get_stats
-from utils.baseline.final_functions import get_cross_val_accuracy_ada_boost_regression, get_cross_val_accuracy_rf_descriptors
+from utils.baseline.final_functions import get_cross_val_accuracy_rf_descriptors
 from utils.baseline.final_functions import get_accuracy_linear_regression, get_accuracy_rf_descriptors
 from utils.tantillo.final_functions import add_pred_tantillo_atom_desc
-from utils.omega.final_functions import exp_data_corr
 from utils.common import prepare_df
-from utils_hidden.utils_hidden import reproduce_RMechDB
 import argparse
 import numpy as np
 import random
@@ -171,7 +169,7 @@ def reproduce(hidden_size_M1=1200, random_state=0):
 
     create_input_ffnn_atom_desc('tmp/preds_surrogate.pkl', 'tmp/omega_data/clean_data_omega_exp.csv', 'gibbs_exp', 'tmp/omega_data/additional_data_omega.pkl', output='input_ffnn_bietti')
     
-    # cross-validation Hong data (DOI https://doi.org/10.1039/D1QO01325D) Photoredox HAT ^60
+    # cross-validation Hong data (DOI https://doi.org/10.1039/D1QO01325D) Photoredox HAT
     logger.info('********************************')
     logger.info(f'======= HONG DATASET M1 hidden_size={hidden_size_M1} =======')
     df_hong = pd.read_csv('tmp/hong_data/training_hong_clean.csv', index_col=0)
@@ -205,7 +203,7 @@ def reproduce(hidden_size_M1=1200, random_state=0):
 
     run_train(save_dir='tmp/final_model_hong_4', data_path='tmp/input_ffnn.pkl', target_column='DG_TS', batch_size=32, features=['s_prod0', 'q_reac1', 's_reac1', 'qH_reac0', 'qH_prod1', 'q_reac0', 'q_prod1', 'q_prod0'], trained_dir=pretrain_in_house_4,random_state=random_state)
     
-    # Exp.cumyloxyl ^62 Bietti
+    # Exp.cumyloxyl Bietti
     run_cv(data_path='tmp/input_ffnn_bietti.pkl', target_column='gibbs_exp', save_dir='tmp/cv_hong_bietti_4', transfer_learning=True, batch_size=5, trained_dir='tmp/final_model_hong_4/', random_state=random_state, features=['s_prod0', 'q_reac1', 's_reac1', 'qH_reac0', 'qH_prod1', 'q_reac0', 'q_prod1', 'q_prod0'])
     mae, rmse, r2 = read_log('tmp/cv_hong_bietti_4/ffn_train.log')
     logger.info("4 ensembles and transfer learning on Bietti Set")
@@ -231,7 +229,7 @@ def reproduce(hidden_size_M1=1200, random_state=0):
     logger.info(f"{ensemble_size} ensemble(s), batch_size: {batch_size}, random_state: {random_state}")
     logger.info(f'<<pure>> 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
     logger_simple.info('**********RMECHDB**********')
-    logger_simple.info(f'<<pure>> **4** ensembles and transfer learning on in-house (hidden size of FFNN is expected to be 2 by Javier, but now 200~230 seems better?), 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
+    logger_simple.info(f'<<pure>> **4** ensembles and transfer learning on in-house, 10-fold CV RMSE, MAE and R^2 for NN with a learned-VB representation: {rmse} {mae} {r2}')
     update_dataset(file_path=data_manager_file_path, dataset_name='rmechdb', h=hidden_size_M1, rmse=rmse, mae=mae, r2=r2)
 
 if __name__ == '__main__':

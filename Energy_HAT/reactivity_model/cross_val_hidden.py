@@ -25,8 +25,6 @@ if __name__ == '__main__':
 
     # initialize
     args = get_args(cross_val=True)
-    # args.features = ['mol1_hidden', 'rad1_hidden', 'mol2_hidden', 'rad2_hidden', 'rad_atom1_hidden','rad_atom2_hidden']
-    # args.features = ['mol1_hidden', 'rad1_hidden', 'rad_atom1_hidden']
     save_dir = args.save_dir
     trained_dir = args.trained_dir
     splits_dir = Path(save_dir) / "splits"
@@ -217,7 +215,6 @@ if __name__ == '__main__':
                 fp.write(out_str)
 
             pred_values_TS = scaling_back(test_pred, train_scalers[args.target_column])
-            # NOTE 除了还原归一化，还做了数据整合
 
             predicted_activation_energies_ind.append(pred_values_TS)
 
@@ -264,15 +261,6 @@ if __name__ == '__main__':
         f"\nR2 for {args.k_fold}-fold cross-validation - {args.target_column}: "
         f"{np.mean(np.array(r2_activation_energy_list))}"
     )
-    
-    # cv = {f"RMSE for {args.k_fold}-fold cross-validation - {args.target_column}: " : np.mean(np.array(rmse_activation_energy_list)),
-    #     f"\nMAE for {args.k_fold}-fold cross-validation - {args.target_column}: " : np.mean(np.array(mae_activation_energy_list)),
-    #     f"\nR2 for {args.k_fold}-fold cross-validation - {args.target_column}: " : np.mean(np.array(r2_activation_energy_list))}
-    # out_yaml = {"args": args, f"{args.k_fold}-fold cross-validation results": cv}
-    # out_str = yaml.dump(out_yaml, indent=2, default_flow_style=False)
-
-    # with open(Path(save_dir) / "cv_results_hyper_opt.yaml", "a") as fp:
-    #     fp.write(out_str)
 
     if args.delta_ML:
         # report final results at the end of the run

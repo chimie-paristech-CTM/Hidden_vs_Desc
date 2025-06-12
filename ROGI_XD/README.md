@@ -6,7 +6,8 @@ The following steps are included:
 - Cross Validation for several machine learning models.
 
 To run this test:
-- Create the conda environment `conda env create -f environment.yml`
+- Create the conda environment `conda env create -f environment.yml` 
+- Enter into the conda environment `conda activate rogi`
 - Login with *WandB* for results analysis.
-- ` sh run.sh ` after changing the parameters within run.sh. 
-- Or `python main.py --seed 2025 --n_data_points 10000 --n_noise_dim 128 --noise_magnitude_X_1 0.001 --noise_magnitude_X 0.512 `
+- Use `run.sh` to launch an experiment after changing the parameters within run.sh. 
+- One can also use `python main.py --seed 2025 --n_data_points 10000 --n_noise_dim 128 --noise_magnitude_X_1 0.001 --noise_magnitude_X 0.512` to run it.

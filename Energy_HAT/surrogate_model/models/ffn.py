@@ -133,7 +133,7 @@ class FFN(nn.Module):
         :param input:
         :return:
         """
-        #TODO NOTE output of MPN == input of FFN.
+        # NOTE output of MPN == input of FFN.
         # for atom-level charge and spin, ffn(MPN) gives output, weights_readout(MPN) gives weights for each atom's output. The same (shared weights for a single desc) ffn + weights_readout model is used for all the atoms.
         # for mol_int_targerts (Buried_Vol, dG, frozen_dG), the **mean** of all MPN(atoms) is used as input for FFN.
         a_hidden, a_scope, b_hidden, b_scope, b2br, bond_types, charges, spin_densities = input
@@ -152,7 +152,7 @@ class FFN(nn.Module):
                 constrained_output = []
                 for i, (a_start, a_size) in enumerate(scope):
                     constraint = charges[i] # constraint based on actual formal charge and not just 0 for all molecules
-                    # NOTE 为什么知道真实的charge还要预测一个charge并用真实值修正？？？两个charge有概念的不同？
+                    # NOTE correction for charges
                     if a_size == 0:
                         continue
                     else:
