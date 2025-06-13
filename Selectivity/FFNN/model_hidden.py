@@ -20,12 +20,11 @@ class FFNN_PairwiseAtomClassifier_hidden(tf.keras.Model):
         self.core_reshape = layers.Reshape((-1, 1))
 
     def call(self, inputs):
-        # TODO core_bond_mask gives nothing now
         desc_qm_bond= inputs[0]
         atom_mask = inputs[1]
         core_atom_mask = inputs[2]
         desc_qm_atom= inputs[3]
-        core_bond_mask = inputs[4]
+        core_bond_mask = inputs[4] # not available for current version
 
         atom_mask = self.node_reshape(atom_mask)
         core_atom_mask = self.core_reshape(core_atom_mask)

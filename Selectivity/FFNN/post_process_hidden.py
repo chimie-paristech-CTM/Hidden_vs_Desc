@@ -7,12 +7,12 @@ from sklearn.preprocessing import MinMaxScaler
 tqdm.pandas()
 
 GLOBAL_SCALE = ['atom_hiddens']
-ATOM_SCALE = None  # 暂不涉及按原子类型归一化
+ATOM_SCALE = None # No atom-wise normalisation now
 
 
 def min_max_normalize_hidden(df, scalers=None, train_smiles=None):
     """
-    对分子数据中的 `atom_hiddens` 特征进行归一化，适用于多维向量特征。
+    Normalize the atom_hiddens features in the molecular data, applicable to multi-dimensional vector features.
     """
 
     if train_smiles is not None:
@@ -26,7 +26,7 @@ def min_max_normalize_hidden(df, scalers=None, train_smiles=None):
     for column in GLOBAL_SCALE:
         scaler = scalers[column]
 
-        # 处理多维特征：scaler 作用于每个子向量的每一列
+        # Processing multi-dimensional features: the scaler is applied to each column of every subvector.
         df[column] = df[column].apply(lambda x: scaler.transform(x))
         
 
@@ -38,16 +38,15 @@ def min_max_normalize_hidden(df, scalers=None, train_smiles=None):
 
 def get_scaler(df):
     """
-    计算 `atom_hiddens` 这种多维特征的归一化参数，使用 MinMaxScaler 对每个维度分别归一化。
+    To compute normalization parameters for multi-dimensional features like atom_hiddens, use MinMaxScaler to normalize each dimension independently.
     """
     scalers = {}
     for column in GLOBAL_SCALE:
         scaler = MinMaxScaler()
 
-        # 获取所有数据并展平，确保每个维度独立归一化
-        data = np.concatenate(df[column].tolist(), axis=0)  # 变成 (total_atoms, d)
-        scaler.fit(data)  # 计算所有维度的 min-max 归一化参数
-        scalers[column] = scaler  # 归一化器存储
+        data = np.concatenate(df[column].tolist(), axis=0)  # (total_atoms, d)
+        scaler.fit(data) 
+        scalers[column] = scaler
 
     return scalers
 

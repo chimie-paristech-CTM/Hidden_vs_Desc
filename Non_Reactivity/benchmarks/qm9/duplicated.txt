@@ -1,1 +1,5 @@
-some smiles in all.csv are duplicated (twice) (but of different xyz geometrics), but we still use the raw data.
+Some smiles in all.csv are duplicated (twice) (but of different xyz geometrics), but we still use the raw data as other researchers do to keep consistent comparison. 
+
+This is because: merging DataFrames with duplicate keys can create a Cartesian product, increasing the number of rows.
+
+However, this will make no difference to the results.

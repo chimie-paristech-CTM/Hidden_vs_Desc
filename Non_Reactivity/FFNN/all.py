@@ -62,7 +62,7 @@ class data_manager:
         except (FileNotFoundError, EOFError):
             df = pd.DataFrame()
 
-        # 直接赋值：at[] 会自动创建行列
+        # will create new raw/column automatically
         df.at[label, fold] = value
 
         df.to_pickle(self.path)
@@ -94,7 +94,7 @@ def merge_label_and_features(label_csv_path, features_pkl_path, output_pkl_path)
     df_labels = pd.read_csv(label_csv_path).dropna(subset=['smiles'])
     df_features = pd.read_pickle(features_pkl_path).dropna(subset=['smiles', 'features'])
     df_merged = pd.merge(df_labels, df_features, on='smiles', how='inner')
-    print(f"checking merged data: {len(df_labels)}={len(df_features)}={len(df_merged)}")
+    # print(f"checking merged data: {len(df_labels)}={len(df_features)}={len(df_merged)}")
     df_merged.to_pickle(output_pkl_path)
     df_merged.to_csv(output_pkl_path.replace('.pkl', '.csv'))
     print(f"merged data saved in: {output_pkl_path}")
@@ -187,13 +187,11 @@ def train_with_validation(model, train_loader, val_loader, args):
             if score > best_score:
                 best_score = score
                 best_model_wts = copy.deepcopy(model.state_dict())
-                print(f'New best model found in epoch {epoch}')
         else:
             score = mean_squared_error(all_labels.cpu(), all_preds.cpu(), squared=False)
             if score < best_score:
                 best_score = score
                 best_model_wts = copy.deepcopy(model.state_dict())
-                print(f'New best model found in epoch {epoch}')
 
     model.load_state_dict(best_model_wts)
     return model
@@ -259,7 +257,7 @@ def cross_validate(X, y, args):
         X_train_val, X_test = X[train_val_idx], X[test_idx]
         y_train_val, y_test = y[train_val_idx], y[test_idx]
 
-        val_size = int(len(X_train_val) / (folds-1))  # e.g., 1/9 of train_val
+        val_size = int(len(X_train_val) / (folds-1))
         val_idx = np.random.RandomState(seed=random_state).choice(np.arange(len(X_train_val)), size=val_size, replace=False)
         train_idx = np.setdiff1d(np.arange(len(X_train_val)), val_idx)
 

@@ -1,0 +1,11 @@
+name: chemprop
+channels:
+  - https://repo.anaconda.com/pkgs/main
+  - https://repo.anaconda.com/pkgs/r
+dependencies:
+  - pip[version='>=20.0.0']
+  - python=3.6
+  - rdkit=2020.03.3.0
+  - scikit-learn[version='>=0.22.2.post1']
+  - scipy[version='>=1.4.1']
+  - tqdm

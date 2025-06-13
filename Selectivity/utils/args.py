@@ -13,7 +13,7 @@ def parse_args(cross_val=False):
                         help='restart the training using the saved the checkpoint file')
     parser.add_argument('-p', '--predict', action='store_true',
                         help='predict reactivity for a given .csv file')
-    parser.add_argument('-m', '--model', default='ml_QM_GNN', choices=['ml_QM_GNN', 'QM_GNN', 'GNN'],
+    parser.add_argument('-m', '--model', default='ml_QM_GNN', choices=['ml_QM_GNN'],
                         help='model can be used')
     parser.add_argument('-o', '--output_dir', default='output',
                         help='Directory saving output files')
@@ -51,14 +51,7 @@ def parse_args(cross_val=False):
         from ml_QM_GNN.WLN.data_loading import Graph_DataLoader
         from ml_QM_GNN.WLN.models import WLNPairwiseAtomClassifier
     else:
-        if args.model == 'QM_GNN':
-            from QM_GNN.WLN.data_loading import Graph_DataLoader
-            from QM_GNN.WLN.models import WLNPairwiseAtomClassifier
-        elif args.model == 'GNN':
-            from GNN.WLN.data_loading import Graph_DataLoader
-            from GNN.WLN.models import WLNPairwiseAtomClassifier
-        else:
-            raise NotImplementedError('Model not implemented, only allow ml_QM_GNN, QM_GNN, and GNN')
+        raise NotImplementedError('Model not implemented, only allow ml_QM_GNN')
 
     if not os.path.isdir(args.model_dir):
         os.mkdir(args.model_dir)

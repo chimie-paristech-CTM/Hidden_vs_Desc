@@ -556,7 +556,7 @@ def extract_hidden(args):
         preds = predict_hidden(model=model, data_loader=test_data_loader, is_atom_bond_targets=args.is_atom_bond_targets)
         break # The ensemble of hidden space doesn't make any sense <-- mix of dimensions
 
-    smiles_list = test_data.smiles(flatten=True)  # TODO Make sure the dataloader is not shuffled (can be verified as following:)
+    smiles_list = test_data.smiles(flatten=True)  # Made sure the dataloader is not shuffled (can be verified as following:). Because we will merge smiles and their hidden representations.
     # for smile, scope in zip(smiles_list, preds): #preds is simply extend(a_scope)
     #     print(num_atoms_with_H(smile,add_H=False)==scope[1])
     df = pd.DataFrame({'smiles':smiles_list, 'features':preds})

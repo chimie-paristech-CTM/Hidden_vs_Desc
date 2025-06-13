@@ -8,10 +8,12 @@
 
 ## Run
 - First get into the dir `/FFNN` and create an empty folder `/FFNN/tmp/`. 
-- Then configure in the `config.sh`.
+- Then configure in the `config.sh`. First change the dir to chemprop_developing. And then you can switch among different benchmarks by comment/uncomment.  
 - Be careful of `--no_RBF` option in the last line of `desc_mol.sh`.
 - Use `main.sh` to run the experiments.
 
+## Note
+Benchmarking datasets are available on [MoleculeNet](https://moleculenet.org/datasets-1).
 
 ## References
 

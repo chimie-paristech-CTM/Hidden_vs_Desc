@@ -84,8 +84,6 @@ for i in range(args.k_fold):
     valid_gen = dataloader(valid_smiles, valid_products, valid_rxn_id, args.selec_batch_size)
     valid_steps = np.ceil(len(valid_smiles) / args.selec_batch_size).astype(int)
     
-    # for x, y in tqdm(train_gen, total=int(len(train_smiles) / args.selec_batch_size)):
-    #     print('C_H_bond_core_mask', x[-1])
 
     model = classifier()
     opt = tf.keras.optimizers.Adam(lr=args.ini_lr, clipnorm=5)

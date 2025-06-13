@@ -82,7 +82,7 @@ class ReactivityDescriptorHandler_hidden():
         hiddens = inference_output['hiddens']
 
         atom_hiddens, a_scope, bond_hiddens, b_scope, b2br, bond_types = hiddens
-        atom_hiddens = atom_hiddens.data.cpu().numpy()[1:] # TODO index 0 is zero padding.
+        atom_hiddens = atom_hiddens.data.cpu().numpy()[1:] # index 0 is zero padding.
         mol_hidden = np.mean(atom_hiddens, axis=0)
         # NOTE Average of all the atoms is used to represent the molecule.
 

@@ -5,7 +5,6 @@
 # labels=("FDA_APPROVED" "CT_TOX")
 # task=classification
 
-# # test_path=../benchmarks/ESOL/esol_filtered.csv
 # test_path=../benchmarks/ESOL/esol.csv
 # dataset=ESOL
 # labels=("measured_log_solubility")
@@ -16,15 +15,15 @@
 # labels=("HIV_active")
 # task=classification
 
-test_path=../benchmarks/qm9/all.csv
-dataset=QM9
-labels=("mu" "alpha" "homo" "lumo" "gap" "r2" "zpve" "cv" "u0_atom" "u298_atom" "h298_atom" "g298_atom")
-task=regression
-
-# test_path=../benchmarks/FreeSolv/freesolv_.csv
-# dataset=FreeSolv
-# labels=("expt" "calc")
+# test_path=../benchmarks/qm9/all.csv
+# dataset=QM9
+# labels=("mu" "alpha" "homo" "lumo" "gap" "r2" "zpve" "cv" "u0_atom" "u298_atom" "h298_atom" "g298_atom")
 # task=regression
+
+test_path=../benchmarks/FreeSolv/freesolv_.csv
+dataset=FreeSolv
+labels=("expt" "calc")
+task=regression
 
 
 # FFNN based on 'hidden' or 'desc'

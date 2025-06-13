@@ -10,7 +10,7 @@ elem_list = ['C', 'O', 'N', 'F', 'Br', 'Cl', 'S',
              'Si', 'B', 'I', 'K', 'Na', 'P', 'Mg', 'Li', 'Al', 'H']
 
 atom_fdim_geo = len(elem_list) + 6 + 6 + 6 + 1
-atom_fdim_qm = 600 # TODO Hidden Size of the Surrogate Model = 600
+atom_fdim_qm = 600 # Hidden Size of the Surrogate Model = 600
 
 bond_fdim_geo = 6
 bond_fdim_qm = 25 + 40
@@ -86,7 +86,7 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
     bond_nb = np.zeros((n_atoms, max_nb), dtype=np.int32)
     num_nbs = np.zeros((n_atoms,), dtype=np.int32)
     core_mask = np.zeros((n_atoms,), dtype=np.int32)
-    xh_bond_mask = np.zeros((n_bonds,), dtype=np.int32)  # 新增 X-H 键掩码
+    xh_bond_mask = np.zeros((n_bonds,), dtype=np.int32)  # Newly added X-H bond's mask
 
     for smiles in rs.split('.'):
         mol = Chem.MolFromSmiles(smiles)
@@ -100,7 +100,7 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
             fatoms_geo[fatom_index[map_idx], :] = atom_features(mol_rs.GetAtomWithIdx(fatom_index[map_idx]))
             fatoms_qm[fatom_index[map_idx], :] = atom_qm_descriptor[fatom_index_mol[map_idx], :]
             if fatom_index[map_idx] in core:
-                core_mask[fatom_index[map_idx]] = 1  # 标记反应核心原子
+                core_mask[fatom_index[map_idx]] = 1  # atoms in the reactive sites
 
         for bond in mol.GetBonds():
             a1i, a2i = bond.GetBeginAtom().GetIntProp('molAtomMapNumber'), bond.GetEndAtom().GetIntProp('molAtomMapNumber')
@@ -111,11 +111,11 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
             a1_atom = mol_rs.GetAtomWithIdx(a1)
             a2_atom = mol_rs.GetAtomWithIdx(a2)
 
-            # 检查是否是核心原子（core_mask）连接氢原子（H）的键
+            # Discarded currently: mask the X-H bond where X is the reactive atom. 
             if core_mask[a1] == 1 and a2_atom.GetSymbol() == 'H':
-                xh_bond_mask[idx] = 1  # 标记 X-H 键
+                xh_bond_mask[idx] = 1 
             if core_mask[a2] == 1 and a1_atom.GetSymbol() == 'H':
-                xh_bond_mask[idx] = 1  # 标记 X-H 键
+                xh_bond_mask[idx] = 1 
 
             a1i = fatom_index_mol[a1i-1]
             a2i = fatom_index_mol[a2i-1]

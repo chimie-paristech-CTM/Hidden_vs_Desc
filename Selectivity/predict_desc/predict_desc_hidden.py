@@ -38,9 +38,7 @@ def predict_desc_hidden(args, normalize=True):
     df = pd.DataFrame(hiddens) # Each row is a reacting molecule
 
     # invalid = check_chemprop_out(df)
-    # # FIXME remove invalid molecules from reaction dataset
-    # TODO 如果预测的desc是NaN的，那么对应的M1 Hidden可能也没有价值。另外为了保证比较的公平，Hidden数据集中也应该去掉相应的分子（首先确认USPTO中存在这样的例子）。
-    # print(invalid)
+    # FIXME remove invalid molecules from reaction dataset
 
     if not os.path.exists(args.output_dir):
         os.mkdir(args.output_dir)

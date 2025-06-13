@@ -48,7 +48,6 @@ def get_mol_RBF(row):
     row --> [mol_1_rbf | mol_n_rbf], share one column 'features'
     '''
     
-    #TODO Check the desc's range and change mu and delta:
     # mu = min_value
     # delta = (max_value - min_value) / (50-1)
     
@@ -111,7 +110,7 @@ def csv2pkl(args):
     df_1 = pd.read_csv(args.desc_path_1, delimiter=",")
     df_2 = pd.read_csv(args.desc_path_2, delimiter=",")
     df = pd.merge(df_1, df_2, on='smiles', how='inner')
-    print(f'checking before merging 2 mol-level desc: {len(df_1)}={len(df_2)}={len(df)}')
+    # print(f'checking before merging 2 mol-level desc: {len(df_1)}={len(df_2)}={len(df)}')
     df_mol = df.loc[:, ['smiles']+mol_target_names].copy()
     del df
 

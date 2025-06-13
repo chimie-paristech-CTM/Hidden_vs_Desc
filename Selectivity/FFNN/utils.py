@@ -89,7 +89,7 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
     bond_nb = np.zeros((n_atoms, max_nb), dtype=np.int32)
     num_nbs = np.zeros((n_atoms,), dtype=np.int32)
     core_mask = np.zeros((n_atoms,), dtype=np.int32)
-    xh_bond_mask = np.zeros((n_bonds,), dtype=np.int32)  # 新增 X-H 键掩码
+    xh_bond_mask = np.zeros((n_bonds,), dtype=np.int32)  # newly added mask
 
     for smiles in rs.split('.'):
         mol = Chem.MolFromSmiles(smiles)
@@ -97,7 +97,7 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
 
         qm_series = qm_descriptors.loc[smiles]
         
-        # RBF 扩展的量子化学特征
+        # RBF expansion
         partial_charge = np.apply_along_axis(rbf_expansion, -1, qm_series['partial_charge'].reshape(-1, 1), 0.2, 0.05, 10)
         fukui_elec = np.apply_along_axis(rbf_expansion, -1, qm_series['fukui_elec'].reshape(-1, 1), 0, 0.02, 10)
         fukui_neu = np.apply_along_axis(rbf_expansion, -1, qm_series['fukui_neu'].reshape(-1, 1), 0, 0.03, 10)
@@ -112,7 +112,7 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
             fatoms_geo[fatom_index[map_idx], :] = atom_features(mol_rs.GetAtomWithIdx(fatom_index[map_idx]))
             fatoms_qm[fatom_index[map_idx], :] = atom_qm_descriptor[fatom_index_mol[map_idx], :]
             if fatom_index[map_idx] in core:
-                core_mask[fatom_index[map_idx]] = 1  # 标记反应核心原子
+                core_mask[fatom_index[map_idx]] = 1  # reactive atoms
 
         for bond in mol.GetBonds():
             a1i, a2i = bond.GetBeginAtom().GetIntProp('molAtomMapNumber'), bond.GetEndAtom().GetIntProp('molAtomMapNumber')
@@ -123,11 +123,11 @@ def _mol2ffnn(rs, idxfunc=lambda x: x.GetIdx(), core=[]):
             a1_atom = mol_rs.GetAtomWithIdx(a1)
             a2_atom = mol_rs.GetAtomWithIdx(a2)
 
-            # 检查是否是核心原子（core_mask）连接氢原子（H）的键
+            # Discarded currently: mask the X-H bond where X is the reactive atom. 
             if core_mask[a1] == 1 and a2_atom.GetSymbol() == 'H':
-                xh_bond_mask[idx] = 1  # 标记 X-H 键
+                xh_bond_mask[idx] = 1
             if core_mask[a2] == 1 and a1_atom.GetSymbol() == 'H':
-                xh_bond_mask[idx] = 1  # 标记 X-H 键
+                xh_bond_mask[idx] = 1 
 
             a1i = fatom_index_mol[a1i-1]
             a2i = fatom_index_mol[a2i-1]
