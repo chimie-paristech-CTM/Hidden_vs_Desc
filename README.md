@@ -1,4 +1,5 @@
 # Hidden_vs_Desc
+[![DOI](https://zenodo.org/badge/998785975.svg)](https://doi.org/10.5281/zenodo.17100502)
 
 Code and data used in the paper: **Harnessing Surrogate Models for Data-efficient Predictive Chemistry: Descriptors vs. Learned Hidden Representations**
 
